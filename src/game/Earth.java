@@ -4,6 +4,7 @@ import edu.monash.fit2099.engine.displays.Display;
 import edu.monash.fit2099.engine.positions.DefaultGroundCreator;
 import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.positions.World;
+import game.Spawners.Cave;
 import game.mobs.Bear;
 import game.mobs.Deer;
 import game.mobs.Wolf;
@@ -45,9 +46,7 @@ public class Earth extends World {
         Player player = new Player("Explorer", 'ඞ', 100);
         this.addPlayer(player, gameMap.at(1, 1));
 
-        gameMap.addActor(new Wolf(),gameMap.at(2, 4));
-        gameMap.addActor(new Deer(), gameMap.at(1, 4));
-        gameMap.addActor(new Bear(), gameMap.at(10, 1));
 
+        gameMap.at(3, 5).setGround(new Cave(List.of(Bear.class, Wolf.class, Deer.class)));
     }
 }
