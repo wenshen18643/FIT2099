@@ -111,62 +111,67 @@
         public Action playTurn(ActionList actions, Action lastAction, GameMap map, edu.monash.fit2099.engine.displays.Display display) {
             Location myLocation = map.locationOf(this);
             this.warmthLevel--;
-            if (isTamed() && owner != null) {
-                Location playerLocation = map.locationOf(owner);
+            System.out.println(this.warmthLevel);
+            if (this.warmthLevel > 0) {
+                if (isTamed() && owner != null) {
+                    Location playerLocation = map.locationOf(owner);
 
-                // Collect fruits automatically
-                List<Item> groundItems = new ArrayList<>(myLocation.getItems());
-                for (Item item : groundItems) {
-                    if (item instanceof Fruit) {
-                        this.addItemToInventory(item);   // keep in animal inventory
-                        myLocation.removeItem(item);      // remove from map
-                        display.println(this + " picked up " + item);
+                    // Collect fruits automatically
+                    List<Item> groundItems = new ArrayList<>(myLocation.getItems());
+                    for (Item item : groundItems) {
+                        if (item instanceof Fruit) {
+                            this.addItemToInventory(item);   // keep in animal inventory
+                            myLocation.removeItem(item);      // remove from map
+                            display.println(this + " picked up " + item);
+                        }
                     }
-                }
 
 
-                // Handle commands
-                switch (command) {
-                    case FOLLOW -> {
-                        Action move = moveTowards(myLocation, playerLocation);
-                        if (!(move instanceof DoNothingAction)) return move;
-                    }
-                    case ATTACK -> {
-                        // Use AttackBehaviour to decide a valid target
-                        for (Behaviour behaviour : behaviours.values()) {
-                            if (behaviour instanceof AttackBehaviour attackBehaviour) {
-                                Action action = attackBehaviour.generateAction(this, map);
-                                if (action != null) return action;
+                    // Handle commands
+                    switch (command) {
+                        case FOLLOW -> {
+                            Action move = moveTowards(myLocation, playerLocation);
+                            if (!(move instanceof DoNothingAction)) return move;
+                        }
+                        case ATTACK -> {
+                            // Use AttackBehaviour to decide a valid target
+                            for (Behaviour behaviour : behaviours.values()) {
+                                if (behaviour instanceof AttackBehaviour attackBehaviour) {
+                                    Action action = attackBehaviour.generateAction(this, map);
+                                    if (action != null) return action;
+                                }
                             }
                         }
-                    }
-                    case STAY -> {
-                        return new DoNothingAction();
-                    }
+                        case STAY -> {
+                            return new DoNothingAction();
+                        }
 
-                    case GIVE -> {
-                        // Transfer all fruits in animal inventory to owner
-                        List<Item> toGive = new ArrayList<>();
-                        for (Item item : this.getItemInventory()) {
-                            if (item instanceof Fruit) {
-                                toGive.add(item);
+                        case GIVE -> {
+                            // Transfer all fruits in animal inventory to owner
+                            List<Item> toGive = new ArrayList<>();
+                            for (Item item : this.getItemInventory()) {
+                                if (item instanceof Fruit) {
+                                    toGive.add(item);
+                                }
+                            }
+                            for (Item item : toGive) {
+                                this.removeItemFromInventory(item);
+                                owner.addItemToInventory(item);
+                                display.println(this + " gives " + item + " to " + owner);
                             }
                         }
-                        for (Item item : toGive) {
-                            this.removeItemFromInventory(item);
-                            owner.addItemToInventory(item);
-                            display.println(this + " gives " + item + " to " + owner);
-                        }
+
+
                     }
 
-
+                    return new DoNothingAction();
                 }
-
-                return new DoNothingAction();
-            }
-            for (Behaviour behaviour : behaviours.values()) {
-                Action action = behaviour.generateAction(this, map);
-                if (action != null) return action;
+                for (Behaviour behaviour : behaviours.values()) {
+                    Action action = behaviour.generateAction(this, map);
+                    if (action != null) return action;
+                }
+            }else{
+                unconscious(map);
             }
 
             return new DoNothingAction();
@@ -228,7 +233,6 @@
         @Override
         public ActionList allowableActions(Actor otherActor, String direction, GameMap map) {
             ActionList actions = super.allowableActions(otherActor, direction, map);
-
             if (otherActor instanceof Player player) {
                 if (!isTamed()) {
                     actions.add(new AttackAction(this, direction, player.getIntrinsicWeapon()));
@@ -252,7 +256,7 @@
         }
 
         public void checkWarmth(GameMap map){
-            if (this.warmthLevel == 0 ){
+            if (this.warmthLevel <= 0 ){
                 unconscious(map);
             }
         }

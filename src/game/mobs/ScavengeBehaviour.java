@@ -28,7 +28,7 @@ public class ScavengeBehaviour implements Behaviour {
         Location currentLocation = map.locationOf(actor);
 
         // Scan nearby locations (say, 2 tiles radius)
-        List<Location> nearby = currentLocation.getNearbyLocations(1);
+        List<Location> nearby = currentLocation.getNearbyLocations(2);
 
         for (Location loc : nearby) {
             // If the location has an item
