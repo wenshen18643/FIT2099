@@ -12,7 +12,9 @@
     import game.weapons.AttackAction;
 
     import java.util.ArrayList;
+    import java.util.HashMap;
     import java.util.List;
+    import java.util.Map;
 
     /**
      * Abstract base class for all animals
@@ -20,10 +22,11 @@
      * @version 1.0
      */
     public abstract class Animal extends Actor {
-        private final List<Behaviour> behaviours = new ArrayList<>();
+        private final Map<Integer, Behaviour> behaviours = new HashMap<>();
         private final List<Abilities> abilities = new ArrayList<>();
         private Player owner = null;
         private Abilities command = Abilities.FOLLOW; // default command
+        private int warmthLevel;
 
         /**
          * Constructor for animal class
@@ -33,14 +36,14 @@
          * @param canAttack whether the animal can attack or not
          * @param attackOtherAnimals whether the animal can hit other animals
          */
-        public Animal(String name, char displayChar, int hitPoints, boolean canAttack, boolean attackOtherAnimals) {
+        public Animal(String name, char displayChar, int hitPoints, boolean canAttack, boolean attackOtherAnimals, int warmthLevel) {
             super(name, displayChar, hitPoints);
-
+            this.warmthLevel = warmthLevel;
             if (canAttack) {
-                behaviours.add(new AttackBehaviour(attackOtherAnimals));
+                behaviours.put(1,new AttackBehaviour(attackOtherAnimals));
             }
-            behaviours.add(new WanderBehaviour());
 
+            behaviours.put(10,new WanderBehaviour());
             abilities.add(Abilities.TAMEABLE); // all animals can be tamed by default
         }
 
@@ -107,7 +110,7 @@
         @Override
         public Action playTurn(ActionList actions, Action lastAction, GameMap map, edu.monash.fit2099.engine.displays.Display display) {
             Location myLocation = map.locationOf(this);
-
+            this.warmthLevel--;
             if (isTamed() && owner != null) {
                 Location playerLocation = map.locationOf(owner);
 
@@ -130,7 +133,7 @@
                     }
                     case ATTACK -> {
                         // Use AttackBehaviour to decide a valid target
-                        for (Behaviour behaviour : behaviours) {
+                        for (Behaviour behaviour : behaviours.values()) {
                             if (behaviour instanceof AttackBehaviour attackBehaviour) {
                                 Action action = attackBehaviour.generateAction(this, map);
                                 if (action != null) return action;
@@ -161,9 +164,7 @@
 
                 return new DoNothingAction();
             }
-
-            // Wild behaviour: attack first, then wander
-            for (Behaviour behaviour : behaviours) {
+            for (Behaviour behaviour : behaviours.values()) {
                 Action action = behaviour.generateAction(this, map);
                 if (action != null) return action;
             }
@@ -249,4 +250,15 @@
 
             return actions;
         }
+
+        public void checkWarmth(GameMap map){
+            if (this.warmthLevel == 0 ){
+                unconscious(map);
+            }
+        }
+
+        public void addBehaviour(int priority, Behaviour behaviour) {
+            behaviours.put(priority, behaviour);
+        }
+
     }

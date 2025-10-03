@@ -28,7 +28,7 @@ public class ScavengeBehaviour implements Behaviour {
         Location currentLocation = map.locationOf(actor);
 
         // Scan nearby locations (say, 2 tiles radius)
-        List<Location> nearby = currentLocation.getNearbyLocations(2);
+        List<Location> nearby = currentLocation.getNearbyLocations(1);
 
         for (Location loc : nearby) {
             // If the location has an item
@@ -37,7 +37,8 @@ public class ScavengeBehaviour implements Behaviour {
                     // You could add a filter: e.g., only Food items
                     if (item instanceof Consumable) {
                         // Return an action to pick it up
-                        return new ConsumeAction((Item) item);
+                        loc.removeItem((Item) item);
+                        return new ConsumeAction((Consumable) item);
                     }
                 }
             }

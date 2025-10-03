@@ -59,9 +59,7 @@ public abstract class Spawner extends Ground {
         dropCandidates.add(location);
 
         dropCandidates.removeIf(loc ->
-                loc.containsAnActor() ||
-                        loc.getGround() instanceof Tree ||
-                        !loc.getGround().canActorEnter(null)
+                loc.containsAnActor() || loc.getGround() instanceof Tree || !loc.getGround().canActorEnter(null)
         );
 
         if (!dropCandidates.isEmpty()) {

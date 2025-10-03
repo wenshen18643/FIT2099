@@ -9,7 +9,7 @@ import game.weapons.Claws;
  */
 public class Bear extends Animal {
     public Bear() {
-        super("Bear", 'B', 200, true, true);
+        super("Bear", 'B', 200, true, true,50);
         this.setIntrinsicWeapon(new Claws());
     }
 

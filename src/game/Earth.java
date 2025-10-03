@@ -5,6 +5,8 @@ import edu.monash.fit2099.engine.positions.DefaultGroundCreator;
 import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.positions.World;
 import game.Spawners.Cave;
+import game.Spawners.Meadow;
+import game.Spawners.Tundra;
 import game.mobs.Bear;
 import game.mobs.Deer;
 import game.mobs.Wolf;
@@ -41,12 +43,21 @@ public class Earth extends World {
         );
 
         GameMap gameMap = new GameMap("Forest", groundCreator, map);
+        GameMap plains = new GameMap("Plains", groundCreator, map);
+
         this.addGameMap(gameMap);
 
         Player player = new Player("Explorer", 'ඞ', 100);
-        this.addPlayer(player, gameMap.at(1, 1));
+        this.addPlayer(player, gameMap.at(0, 0));
 
+        gameMap.at(5, 5).setGround(new Tundra(List.of(Bear.class)));
+        plains.at(15, 5).setGround(new Tundra(List.of(Wolf.class)));
 
-        gameMap.at(3, 5).setGround(new Cave(List.of(Bear.class, Wolf.class, Deer.class)));
+        gameMap.at(10, 5).setGround(new Cave(List.of(Bear.class, Wolf.class, Deer.class)));
+        plains.at(20, 5).setGround(new Cave(List.of(Bear.class, Wolf.class)));
+
+        gameMap.at(25, 5).setGround(new Meadow(List.of(Deer.class)));
+        plains.at(30, 5).setGround(new Meadow(List.of(Bear.class, Deer.class)));
+
     }
 }
