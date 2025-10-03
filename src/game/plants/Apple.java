@@ -6,6 +6,8 @@ import edu.monash.fit2099.engine.actors.attributes.BaseAttributes;
 import edu.monash.fit2099.engine.items.Item;
 import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.positions.Location;
+import game.Abilities;
+import game.Player;
 
 import static edu.monash.fit2099.engine.actors.attributes.ActorAttributeOperation.INCREASE;
 /**
@@ -31,7 +33,7 @@ public class Apple extends Fruit {
     @Override
     protected String applyConsumptionEffects(Actor actor, GameMap map) {
         actor.modifyAttribute(BaseAttributes.HEALTH, INCREASE, 3);
-//        actor.modifyAttribute(PlayerAttributes.HYDRATION, INCREASE, 2);
+        ((Player) actor).increaseHydration(3);
         return actor + " ate an apple. Recovered 3 HP and 2 Hydration";
     }
 }

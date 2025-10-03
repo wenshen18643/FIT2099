@@ -3,6 +3,8 @@
     import edu.monash.fit2099.engine.actions.*;
     import edu.monash.fit2099.engine.actors.Actor;
     import edu.monash.fit2099.engine.actors.Behaviour;
+    import edu.monash.fit2099.engine.actors.attributes.ActorAttributeOperation;
+    import edu.monash.fit2099.engine.actors.attributes.BaseActorAttribute;
     import edu.monash.fit2099.engine.items.Item;
     import edu.monash.fit2099.engine.positions.*;
     import game.Abilities;
@@ -38,7 +40,7 @@
          */
         public Animal(String name, char displayChar, int hitPoints, boolean canAttack, boolean attackOtherAnimals, int warmthLevel) {
             super(name, displayChar, hitPoints);
-            this.warmthLevel = warmthLevel;
+            this.addNewStatistic(Abilities.WARMTH,new BaseActorAttribute(warmthLevel));
             if (canAttack) {
                 behaviours.put(1,new AttackBehaviour(attackOtherAnimals));
             }
@@ -110,9 +112,9 @@
         @Override
         public Action playTurn(ActionList actions, Action lastAction, GameMap map, edu.monash.fit2099.engine.displays.Display display) {
             Location myLocation = map.locationOf(this);
-            this.warmthLevel--;
-            System.out.println(this.warmthLevel);
-            if (this.warmthLevel > 0) {
+            this.modifyAttribute(Abilities.WARMTH, ActorAttributeOperation.DECREASE,1);
+            System.out.println(this.getAttribute(Abilities.WARMTH));
+            if (this.getAttribute(Abilities.WARMTH) > 0) {
                 if (isTamed() && owner != null) {
                     Location playerLocation = map.locationOf(owner);
 
