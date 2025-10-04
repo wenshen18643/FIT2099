@@ -4,7 +4,7 @@ import edu.monash.fit2099.engine.actors.Actor;
 
 /**
  * An interface for status effects that can be applied to an actor over time.
- * @author Gemini
+ * @author Jack
  * @version 2.0
  */
 public interface StatusEffect {
