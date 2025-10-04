@@ -3,6 +3,7 @@ package game;
 import edu.monash.fit2099.engine.displays.Display;
 import edu.monash.fit2099.engine.positions.DefaultGroundCreator;
 import edu.monash.fit2099.engine.positions.GameMap;
+import edu.monash.fit2099.engine.positions.Ground;
 import edu.monash.fit2099.engine.positions.World;
 import game.ground.Dirt;
 import game.ground.Fire;
@@ -30,18 +31,10 @@ public class Earth extends World {
     }
 
     public void constructWorld() throws Exception {
-        // === GROUND REGISTRATION ===
         DefaultGroundCreator groundCreator = new DefaultGroundCreator();
         groundCreator.registerGround('.', Snow::new);
-        groundCreator.registerGround('T', AppleTree::new);
-        groundCreator.registerGround('A', HazelnutTree::new);
-        groundCreator.registerGround('Y', YewBerryTree::new);
-        groundCreator.registerGround('#', TeleDoor::new);
-        groundCreator.registerGround('O', TeleportationCircle::new);
-        groundCreator.registerGround('^', Fire::new);
-        groundCreator.registerGround('+', Dirt::new);
 
-        // === FOREST MAP ===
+        // --- FOREST MAP ---
         List<String> forestMapLayout = Arrays.asList(
                 "......T.................................",
                 "........................................",
@@ -54,10 +47,12 @@ public class Earth extends World {
                 "........................................",
                 "........................................"
         );
-        GameMap forestMap = new GameMap("Forest", groundCreator, forestMapLayout);
+        GameMap forestMap = new GameMap("Forest", groundCreator, '.', 40, 10);
         this.addGameMap(forestMap);
+        populateMapFromLayout(forestMap, forestMapLayout);
 
-        // === PLAINS MAP ===
+
+        // --- PLAINS MAP ---
         List<String> plainsMapLayout = Arrays.asList(
                 ".........................",
                 ".........................",
@@ -68,8 +63,10 @@ public class Earth extends World {
                 ".........................",
                 "........................."
         );
-        GameMap plainsMap = new GameMap("Plains", groundCreator, plainsMapLayout);
+        GameMap plainsMap = new GameMap("Plains", groundCreator, '.', 25, 8);
         this.addGameMap(plainsMap);
+        populateMapFromLayout(plainsMap, plainsMapLayout);
+
 
         // === PLAYER AND MOBS ===
         Player player = new Player("Explorer", 'ඞ', 100);
@@ -82,31 +79,47 @@ public class Earth extends World {
         setupTeleporters(forestMap, plainsMap);
 
         TeleportCube cube = new TeleportCube();
-        cube.addDestination("Forest Door", forestMap.at(32, 2));
+        // Use the CORRECTED coordinate for the cube's destination
+        cube.addDestination("Forest Door", forestMap.at(23, 2));
         cube.addDestination("Plains Door", plainsMap.at(4, 2));
         player.addItemToInventory(cube);
     }
 
-    /**
-     * Encapsulates the logic for setting up and linking all teleporters.
-     * @param forestMap The first map.
-     * @param plainsMap The second map.
-     */
+    private void populateMapFromLayout(GameMap map, List<String> layout) {
+        for (int y = 0; y < layout.size(); y++) {
+            String row = layout.get(y);
+            for (int x = 0; x < row.length(); x++) {
+                Ground ground = null;
+                switch (row.charAt(x)) {
+                    case 'T': ground = new AppleTree(); break;
+                    case 'A': ground = new HazelnutTree(); break;
+                    case 'Y': ground = new YewBerryTree(); break;
+                    case '#': ground = new TeleDoor(); break;
+                    case 'O': ground = new TeleportationCircle(); break;
+                }
+                if (ground != null) {
+                    map.at(x, y).setGround(ground);
+                }
+            }
+        }
+    }
+
     private void setupTeleporters(GameMap forestMap, GameMap plainsMap) {
-        TeleDoor forestDoor = (TeleDoor) forestMap.at(32, 2).getGround();
+        // Use the CORRECTED coordinate (23, 2) for the Forest Door
+        TeleDoor forestDoor = (TeleDoor) forestMap.at(23, 2).getGround();
         TeleportationCircle forestCircle = (TeleportationCircle) forestMap.at(13, 6).getGround();
         TeleDoor plainsDoor = (TeleDoor) plainsMap.at(4, 2).getGround();
-        TeleportationCircle plainsCircle = (TeleportationCircle) plainsMap.at(17, 5).getGround();
+        TeleportationCircle plainsCircle = (TeleportationCircle) plainsMap.at(16, 5).getGround();
 
-        // Link doors
+        // Link doors using the corrected Forest Door coordinate
         forestDoor.addDestination("Plains Door", plainsMap.at(4, 2));
         forestDoor.addDestination("Forest Circle", forestMap.at(13, 6));
-        plainsDoor.addDestination("Forest Door", forestMap.at(32, 2));
-        plainsDoor.addDestination("Plains Circle", plainsMap.at(17, 5));
+        plainsDoor.addDestination("Forest Door", forestMap.at(23, 2));
+        plainsDoor.addDestination("Plains Circle", plainsMap.at(16, 5));
 
-        // Link circles
-        forestCircle.addDestination("Plains Circle", plainsMap.at(17, 5));
-        forestCircle.addDestination("Forest Door", forestMap.at(32, 2));
+        // Link circles using the corrected Forest Door coordinate
+        forestCircle.addDestination("Plains Circle", plainsMap.at(16, 5));
+        forestCircle.addDestination("Forest Door", forestMap.at(23, 2));
         plainsCircle.addDestination("Forest Circle", forestMap.at(13, 6));
         plainsCircle.addDestination("Plains Door", plainsMap.at(4, 2));
     }
