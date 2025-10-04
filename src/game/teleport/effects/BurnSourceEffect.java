@@ -15,7 +15,7 @@ import java.util.Random;
  * @author Jack
  * @version 2.0
  */
-public class BurnSourceEffect implements TeleportEffect {
+public class    BurnSourceEffect implements TeleportEffect {
     private final Random random = new Random();
 
     @Override
