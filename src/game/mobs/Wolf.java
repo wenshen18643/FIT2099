@@ -9,7 +9,7 @@ import game.weapons.Fangs;
  */
 public class Wolf extends Animal {
     public Wolf() {
-        super("Wolf", 'e', 100, true, true,25);
+        super("Wolf", 'e', 100, true, true,25,true);
         this.setIntrinsicWeapon(new Fangs());
     }
 }

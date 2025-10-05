@@ -45,8 +45,9 @@ public abstract class Animal extends Actor {
     private Abilities command = Abilities.FOLLOW;
 
     /** The current warmth level of the animal. Determines its survival. */
-    private int warmthLevel;
+    private boolean hasWarmth;
 
+    /**
     /**
      * Constructs an animal with the given parameters.
      *
@@ -57,7 +58,7 @@ public abstract class Animal extends Actor {
      * @param attackOtherAnimals whether the animal can attack other animals
      * @param warmthLevel the initial warmth level of the animal
      */
-    public Animal(String name, char displayChar, int hitPoints, boolean canAttack, boolean attackOtherAnimals, int warmthLevel) {
+    public Animal(String name, char displayChar, int hitPoints, boolean canAttack, boolean attackOtherAnimals, int warmthLevel, boolean hasWarmth) {
         super(name, displayChar, hitPoints);
         this.addNewStatistic(Abilities.WARMTH, new BaseActorAttribute(warmthLevel));
 
@@ -136,8 +137,10 @@ public abstract class Animal extends Actor {
     @Override
     public Action playTurn(ActionList actions, Action lastAction, GameMap map, edu.monash.fit2099.engine.displays.Display display) {
         Location myLocation = map.locationOf(this);
-        this.modifyAttribute(Abilities.WARMTH, ActorAttributeOperation.DECREASE, 1);
+        if (this.hasStatistic(Abilities.WARMTH)) {
+            this.modifyAttribute(Abilities.WARMTH, ActorAttributeOperation.DECREASE, 1);
 
+        }
         if (this.getAttribute(Abilities.WARMTH) > 0) {
             if (isTamed() && owner != null) {
                 Location playerLocation = map.locationOf(owner);
