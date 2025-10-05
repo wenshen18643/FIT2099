@@ -1,23 +1,36 @@
 package game.plants;
 
-import game.Player;
+import edu.monash.fit2099.engine.actors.Actor;
+import edu.monash.fit2099.engine.actors.attributes.BaseAttributes;
+import edu.monash.fit2099.engine.positions.GameMap;
+
+import static edu.monash.fit2099.engine.actors.attributes.ActorAttributeOperation.INCREASE;
 
 /**
- * Represents a yew berry that drops from the yew berry tree
- * @author Leonard Bijak Anak Roland Sagah
- * @version 1.0
+ * Represents Yew Berries, a food item that is poisonous.
+ * Consuming it causes the actor to become unconscious (game over).
  */
-public class YewBerry extends Fruit implements Consumable {
+public class YewBerry extends Fruit {
+
+    /**
+     * Constructor for Yew Berries.
+     * Initializes the item with a name, display character, and portability.
+     */
     public YewBerry() {
-        super("yew berry", 'x');
+        super("Yew Berries", 'x', false);
     }
 
     /**
-     * The effects the fruit gives when it is eaten.
-     * @param player the player consuming the fruit
+     * Applies the consumption effect of Yew Berries.
+     * Causes the actor to become unconscious.
+     *
+     * @param actor the actor consuming the berries
+     * @param map   the game map
+     * @return a string describing the consumption result
      */
     @Override
-    public void consume(Player player) {
-        player.hurt(Integer.MAX_VALUE);
+    protected String applyConsumptionEffects(Actor actor, GameMap map) {
+        actor.unconscious(map);
+        return actor + " ate a yew berry. Game Over";
     }
 }

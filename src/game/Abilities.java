@@ -10,4 +10,6 @@ public enum Abilities {
     STAY,
     ATTACK,
     GIVE,
+    WARMTH,
+    HYDRATION
 }

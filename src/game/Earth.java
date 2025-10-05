@@ -70,13 +70,16 @@ public class Earth extends World {
 
         // === PLAYER AND MOBS ===
         Player player = new Player("Explorer", 'ඞ', 100);
-        this.addPlayer(player, forestMap.at(1, 1));
-        forestMap.addActor(new Wolf(), forestMap.at(2, 4));
-        forestMap.addActor(new Deer(), forestMap.at(1, 4));
-        forestMap.addActor(new Bear(), forestMap.at(10, 1));
+        this.addPlayer(player, gameMap.at(0, 0));
 
-        // === TELEPORTER SETUP ===
-        setupTeleporters(forestMap, plainsMap);
+        gameMap.at(5, 5).setGround(new Tundra(List.of(Bear.class)));
+        plains.at(15, 5).setGround(new Tundra(List.of(Wolf.class)));
+
+        gameMap.at(10, 5).setGround(new Cave(List.of(Bear.class, Wolf.class, Deer.class)));
+        plains.at(20, 5).setGround(new Cave(List.of(Bear.class, Wolf.class)));
+
+        gameMap.at(25, 5).setGround(new Meadow(List.of(Deer.class)));
+        plains.at(30, 5).setGround(new Meadow(List.of(Bear.class, Deer.class)));
 
         TeleportCube cube = new TeleportCube();
         // Use the CORRECTED coordinate for the cube's destination

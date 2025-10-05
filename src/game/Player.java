@@ -101,7 +101,7 @@ public class Player extends Actor implements Burnable {
         // Add consumable actions
         for (Item item : getItemInventory()) {
             if (item instanceof Consumable) {
-                actions.add(new ConsumeAction(item));
+                actions.add(new ConsumeAction((Consumable) item ));
             }
         }
 
