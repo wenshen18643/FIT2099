@@ -112,7 +112,7 @@ public class Player extends Actor {
         // ===== ADD CONSUMABLE ACTIONS =====
         for (Item item : getItemInventory()) {
             if (item instanceof Consumable) {
-                actions.add(new ConsumeAction(item));
+                actions.add(new ConsumeAction((Consumable) item ));
             }
         }
 

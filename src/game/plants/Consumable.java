@@ -1,13 +1,20 @@
 package game.plants;
 
-import game.Player;
+import edu.monash.fit2099.engine.actors.Actor;
+import edu.monash.fit2099.engine.positions.GameMap;
 
 /**
- * An interface that tells what fruit is consumable by the player
- * @author Leonard Bijak Anak Roland Sagah
- * @version 1.0
+ * Interface for items that can be consumed by actors.
+ * Implementing classes define how they are consumed and the effects on the actor.
  */
 public interface Consumable {
-    void consume(Player player);
-}
 
+    /**
+     * Defines how the consumable is consumed by the given actor.
+     *
+     * @param actor The actor consuming the item
+     * @param map The game map where the consumption occurs
+     * @return A description of the consumption outcome
+     */
+    public String ConsumedBy(Actor actor, GameMap map);
+}
