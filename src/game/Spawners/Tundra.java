@@ -15,7 +15,7 @@ public class Tundra extends Spawner {
     @Override
     protected void applySpawnModifiers(Animal animal) {
         animal.modifyStatsMaximum(BaseAttributes.HEALTH, ActorAttributeOperation.INCREASE,10);
-        //add cold resistance
+        animal.setHasWarmth(false);
     }
 }
 
