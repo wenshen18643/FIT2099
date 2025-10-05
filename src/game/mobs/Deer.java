@@ -7,6 +7,6 @@ package game.mobs;
  */
 public class Deer extends Animal {
     public Deer() {
-        super("Deer", 'd', 50, false, false,10,true);
+        super("Deer", 'd', 50, false, false,10);
     }
 }

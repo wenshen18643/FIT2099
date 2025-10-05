@@ -58,10 +58,10 @@ public abstract class Animal extends Actor {
      * @param attackOtherAnimals whether the animal can attack other animals
      * @param warmthLevel the initial warmth level of the animal
      */
-    public Animal(String name, char displayChar, int hitPoints, boolean canAttack, boolean attackOtherAnimals, int warmthLevel, boolean hasWarmth) {
+    public Animal(String name, char displayChar, int hitPoints, boolean canAttack, boolean attackOtherAnimals, int warmthLevel) {
         super(name, displayChar, hitPoints);
         this.addNewStatistic(Abilities.WARMTH, new BaseActorAttribute(warmthLevel));
-
+        this.hasWarmth = true;
         if (canAttack) {
             behaviours.put(1, new AttackBehaviour(attackOtherAnimals));
         }
@@ -81,6 +81,10 @@ public abstract class Animal extends Actor {
             abilities.remove(Abilities.TAMEABLE);
             owner = player;
         }
+    }
+
+    public void setHasWarmth(boolean hasWarmth) {
+        this.hasWarmth = hasWarmth;
     }
 
     /**
@@ -137,11 +141,13 @@ public abstract class Animal extends Actor {
     @Override
     public Action playTurn(ActionList actions, Action lastAction, GameMap map, edu.monash.fit2099.engine.displays.Display display) {
         Location myLocation = map.locationOf(this);
-        if (this.hasStatistic(Abilities.WARMTH)) {
+        if (hasWarmth) {
             this.modifyAttribute(Abilities.WARMTH, ActorAttributeOperation.DECREASE, 1);
-
         }
-        if (this.getAttribute(Abilities.WARMTH) > 0) {
+
+        System.out.println(this.hasWarmth);
+
+        if (this.getAttribute(Abilities.WARMTH) > 0 ) {
             if (isTamed() && owner != null) {
                 Location playerLocation = map.locationOf(owner);
 
