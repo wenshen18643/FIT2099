@@ -14,18 +14,22 @@ import game.inventory.Bedroll;
 import game.inventory.Bottle;
 import game.plants.Consumable;
 import game.plants.ConsumeAction;
+import game.statuses.Burnable;
+import game.statuses.StatusEffect;
+import game.statuses.StatusManager;
 import game.weapons.BareFist;
 
 /**
  * Class representing the Player.
- * @author Leonard Bijak Anak Roland Sagah
- * @version 1.0
+ * @author Leonard Bijak Anak Roland Sagah, Jack
+ * @version 2.0
  */
-public class Player extends Actor {
+public class Player extends Actor implements Burnable {
     private int hydrationLevel;
     private int warmthLevel;
     private boolean isSleeping;
     private int sleepTurnsRemaining;
+    private final StatusManager statusManager = new StatusManager();
 
     /**
      * Constructor for the player class
@@ -65,60 +69,49 @@ public class Player extends Actor {
         // Handle sleep state
         if (isSleeping) {
             sleepTurnsRemaining--;
-
-            // Display sleep status
             display.println("ZZZ...(" + sleepTurnsRemaining + " turns remaining)");
-
-            // Check if sleep is finished
             if (sleepTurnsRemaining <= 0) {
                 isSleeping = false;
             } else {
-                // Skip turn while sleeping (hydration and warmth don't decrease during sleep)
-                return new Action() {
-                    @Override
-                    public String execute(Actor actor, GameMap map) {
-                        return actor + "";
-                    }
-
-                    @Override
-                    public String menuDescription(Actor actor) {
-                        return actor + "";
-                    }
-                };
+                // Return a temporary action that does nothing to skip the turn
+                return new DoNothingAction();
             }
         }
 
+        // Process status effects
+        String effectMessages = statusManager.processEffects(this);
+        if (!effectMessages.isEmpty()) {
+            display.println(effectMessages);
+        }
+
         // Decrease hydration and warmth levels when not sleeping
-        decreaseHydration(1);
-        decreaseWarmth(1);
+        if (!isSleeping) {
+            decreaseHydration(1);
+            decreaseWarmth(1);
+        }
 
-
-        if (hydrationLevel <= 0 || warmthLevel <= 0) {
+        if (hydrationLevel <= 0 || warmthLevel <= 0 || !this.isConscious()) {
             unconscious(map);
             return new DoNothingAction();
         }
-
-        if (!this.isConscious()) {
-            unconscious(map);
-            return new DoNothingAction();
-        }
-        // ===============================================
-
 
         // Display player statistics
-        display.println( super.toString() + "\nHYDRATION: " + hydrationLevel + "\nWARMTH: " + warmthLevel
-        );
+        display.println(super.toString() + "\nHYDRATION: " + hydrationLevel + "\nWARMTH: " + warmthLevel);
 
-        // ===== ADD CONSUMABLE ACTIONS =====
+        // Add consumable actions
         for (Item item : getItemInventory()) {
             if (item instanceof Consumable) {
                 actions.add(new ConsumeAction((Consumable) item ));
             }
         }
 
-        // return/print the console menu
         Menu menu = new Menu(actions);
         return menu.showMenu(this, display);
+    }
+
+    @Override
+    public void addStatusEffect(StatusEffect effect) {
+        this.statusManager.add(effect);
     }
 
     /**
